@@ -112,3 +112,38 @@ The simplest path is to deploy using the repo `Dockerfile`. The container will r
 If you want email verification / password reset emails to work in production, configure real SMTP:
 - **`SMTP_HOST`**, **`SMTP_PORT`**, **`SMTP_USERNAME`**, **`SMTP_PASSWORD`**, **`SMTP_FROM`**
 
+## Testing
+- **Run unit tests**:
+
+```bash
+go test ./...
+```
+
+- **Static checks**:
+
+```bash
+go vet ./...
+```
+
+## CI/CD
+GitHub Actions workflow at `.github/workflows/ci.yml` runs on pushes and pull requests:
+- **`go mod download`**
+- **`go vet ./...`**
+- **`go test ./...`**
+- **`go build ./...`**
+
+## TODOs (near-term)
+- **More tests**: handlers/services, DB integration tests (with Postgres), auth/permission edge cases
+- **Swagger hygiene**: keep `docs/swagger.json`/`docs/swagger.yaml` in sync with handlers; add a CI check to regenerate/verify
+- **Observability**: structured logging, request logging, metrics endpoint (Prometheus), tracing hooks
+- **Production hardening**: stricter CORS, security headers, config validation, safer defaults
+- **Developer experience**: Makefile targets for lint/test/migrate/seed; faster local iteration
+
+## Future iterations / roadmap
+- **Role model expansion**: workspace-level roles (owner/admin/member) and permission checks per resource
+- **Task workflow**: labels/tags, attachments, activity log, assignee history, recurring tasks
+- **Search & filtering**: full-text search, richer filters, sorting, pagination improvements
+- **Notifications**: email + in-app notifications, webhooks
+- **Performance & scalability**: caching, background jobs, query optimization
+- **API evolution**: versioning strategy, OpenAPI v3, better error codes and problem details
+
