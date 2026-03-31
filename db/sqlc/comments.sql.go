@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const countCommentsAll = `-- name: CountCommentsAll :one
@@ -157,6 +158,67 @@ func (q *Queries) ListCommentsByTask(ctx context.Context, arg ListCommentsByTask
 			&i.Body,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCommentsByTaskWithAuthor = `-- name: ListCommentsByTaskWithAuthor :many
+SELECT
+  c.id, c.task_id, c.author_user_id, c.body, c.created_at, c.updated_at,
+  u.id AS author_id,
+  u.email AS author_email,
+  u.name AS author_name
+FROM comments c
+JOIN users u ON u.id = c.author_user_id
+WHERE c.task_id = $1
+ORDER BY c.created_at ASC, c.id ASC
+LIMIT $2 OFFSET $3
+`
+
+type ListCommentsByTaskWithAuthorParams struct {
+	TaskID uuid.UUID `json:"task_id"`
+	Limit  int32     `json:"limit"`
+	Offset int32     `json:"offset"`
+}
+
+type ListCommentsByTaskWithAuthorRow struct {
+	ID           uuid.UUID          `json:"id"`
+	TaskID       uuid.UUID          `json:"task_id"`
+	AuthorUserID uuid.UUID          `json:"author_user_id"`
+	Body         string             `json:"body"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	AuthorID     uuid.UUID          `json:"author_id"`
+	AuthorEmail  string             `json:"author_email"`
+	AuthorName   string             `json:"author_name"`
+}
+
+func (q *Queries) ListCommentsByTaskWithAuthor(ctx context.Context, arg ListCommentsByTaskWithAuthorParams) ([]ListCommentsByTaskWithAuthorRow, error) {
+	rows, err := q.db.Query(ctx, listCommentsByTaskWithAuthor, arg.TaskID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListCommentsByTaskWithAuthorRow{}
+	for rows.Next() {
+		var i ListCommentsByTaskWithAuthorRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.TaskID,
+			&i.AuthorUserID,
+			&i.Body,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.AuthorID,
+			&i.AuthorEmail,
+			&i.AuthorName,
 		); err != nil {
 			return nil, err
 		}

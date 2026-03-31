@@ -44,10 +44,17 @@ type createTaskRequest struct {
 	AssignedToUserID string `json:"assigned_to_user_id"`
 }
 
+type userSummary struct {
+	ID    string `json:"id"`
+	Email string `json:"email"`
+	Name  string `json:"name"`
+}
+
 type taskResponse struct {
-	ID      string `json:"id"`
-	BoardID string `json:"board_id"`
-	Title   string `json:"title"`
+	ID       string      `json:"id"`
+	BoardID  string      `json:"board_id"`
+	Title    string      `json:"title"`
+	Assignee userSummary `json:"assignee"`
 }
 
 // taskDetailResponse is the full task row for get/create/update responses.
@@ -60,12 +67,13 @@ type taskDetailResponse struct {
 	Priority         int     `json:"priority"`
 	DueAt            *string `json:"due_at"`
 	CreatedByUserID  string  `json:"created_by_user_id"`
-	AssignedToUserID *string `json:"assigned_to_user_id"`
+	AssignedToUserID string  `json:"assigned_to_user_id"`
+	Assignee         userSummary `json:"assignee"`
 	CreatedAt        string  `json:"created_at"`
 	UpdatedAt        string  `json:"updated_at"`
 }
 
-func taskToDetailResponse(t sqlcdb.Task) taskDetailResponse {
+func taskToDetailResponse(t sqlcdb.Task, assignee userSummary) taskDetailResponse {
 	out := taskDetailResponse{
 		ID:              t.ID.String(),
 		BoardID:         t.BoardID.String(),
@@ -74,14 +82,12 @@ func taskToDetailResponse(t sqlcdb.Task) taskDetailResponse {
 		Status:          t.Status,
 		Priority:        int(t.Priority),
 		CreatedByUserID: t.CreatedByUserID.String(),
+		AssignedToUserID: t.AssignedToUserID.String(),
+		Assignee:        assignee,
 	}
 	if t.DueAt.Valid {
 		s := t.DueAt.Time.UTC().Format(time.RFC3339)
 		out.DueAt = &s
-	}
-	if t.AssignedToUserID.Valid {
-		s := uuid.UUID(t.AssignedToUserID.Bytes).String()
-		out.AssignedToUserID = &s
 	}
 	if t.CreatedAt.Valid {
 		out.CreatedAt = t.CreatedAt.Time.UTC().Format(time.RFC3339)
@@ -90,6 +96,88 @@ func taskToDetailResponse(t sqlcdb.Task) taskDetailResponse {
 		out.UpdatedAt = t.UpdatedAt.Time.UTC().Format(time.RFC3339)
 	}
 	return out
+}
+
+func taskRowToDetailResponse(r sqlcdb.GetTaskByIDWithAssigneeRow) taskDetailResponse {
+	out := taskDetailResponse{
+		ID:               r.ID.String(),
+		BoardID:          r.BoardID.String(),
+		Title:            r.Title,
+		Description:      r.Description,
+		Status:           r.Status,
+		Priority:         int(r.Priority),
+		CreatedByUserID:  r.CreatedByUserID.String(),
+		AssignedToUserID: r.AssignedToUserID.String(),
+		Assignee: userSummary{
+			ID:    r.AssigneeID.String(),
+			Email: r.AssigneeEmail,
+			Name:  r.AssigneeName,
+		},
+	}
+	if r.DueAt.Valid {
+		s := r.DueAt.Time.UTC().Format(time.RFC3339)
+		out.DueAt = &s
+	}
+	if r.CreatedAt.Valid {
+		out.CreatedAt = r.CreatedAt.Time.UTC().Format(time.RFC3339)
+	}
+	if r.UpdatedAt.Valid {
+		out.UpdatedAt = r.UpdatedAt.Time.UTC().Format(time.RFC3339)
+	}
+	return out
+}
+
+func taskListRowToResponse(r sqlcdb.ListTasksByBoardWithAssigneeRow) taskResponse {
+	return taskResponse{
+		ID:      r.ID.String(),
+		BoardID: r.BoardID.String(),
+		Title:   r.Title,
+		Assignee: userSummary{
+			ID:    r.AssigneeID.String(),
+			Email: r.AssigneeEmail,
+			Name:  r.AssigneeName,
+		},
+	}
+}
+
+func taskListAllRowToResponse(r sqlcdb.ListTasksAllWithAssigneeRow) taskResponse {
+	return taskResponse{
+		ID:      r.ID.String(),
+		BoardID: r.BoardID.String(),
+		Title:   r.Title,
+		Assignee: userSummary{
+			ID:    r.AssigneeID.String(),
+			Email: r.AssigneeEmail,
+			Name:  r.AssigneeName,
+		},
+	}
+}
+
+func (h *Handler) ensureAssigneeInWorkspace(ctx context.Context, ws sqlcdb.Workspace, assigneeID uuid.UUID) error {
+	if assigneeID == ws.OwnerUserID {
+		return nil
+	}
+	ok, err := h.q.IsWorkspaceMember(ctx, sqlcdb.IsWorkspaceMemberParams{
+		WorkspaceID: ws.ID,
+		UserID:      assigneeID,
+	})
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to validate assignee")
+	}
+	if !ok {
+		return fiber.NewError(fiber.StatusBadRequest, "assignee must belong to the workspace")
+	}
+	return nil
+}
+
+func (h *Handler) hasWorkspaceAccess(ctx context.Context, ws sqlcdb.Workspace, userID uuid.UUID) (bool, error) {
+	if ws.OwnerUserID == userID {
+		return true, nil
+	}
+	return h.q.IsWorkspaceMember(ctx, sqlcdb.IsWorkspaceMemberParams{
+		WorkspaceID: ws.ID,
+		UserID:      userID,
+	})
 }
 
 type listTasksResponse struct {
@@ -150,7 +238,11 @@ func (h *Handler) CreateTask(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusNotFound, "board not found")
 	}
-	if ws.OwnerUserID != userID {
+	accessOK, err := h.hasWorkspaceAccess(context.Background(), ws, userID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to create task")
+	}
+	if !accessOK {
 		return fiber.NewError(fiber.StatusNotFound, "board not found")
 	}
 
@@ -163,13 +255,16 @@ func (h *Handler) CreateTask(c *fiber.Ctx) error {
 		due = pgtype.Timestamptz{Time: t.UTC(), Valid: true}
 	}
 
-	var assigned pgtype.UUID
+	assigneeID := userID
 	if req.AssignedToUserID != "" {
 		aid, err := uuid.Parse(req.AssignedToUserID)
 		if err != nil {
 			return fiber.NewError(fiber.StatusBadRequest, "invalid assigned_to_user_id")
 		}
-		assigned = pgtype.UUID{Bytes: aid, Valid: true}
+		assigneeID = aid
+	}
+	if err := h.ensureAssigneeInWorkspace(context.Background(), ws, assigneeID); err != nil {
+		return err
 	}
 
 	status := req.Status
@@ -185,13 +280,21 @@ func (h *Handler) CreateTask(c *fiber.Ctx) error {
 		Priority:         int32(req.Priority),
 		DueAt:            due,
 		CreatedByUserID:  userID,
-		AssignedToUserID: assigned,
+		AssignedToUserID: assigneeID,
 	})
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "failed to create task")
 	}
 
-	return c.Status(fiber.StatusCreated).JSON(taskToDetailResponse(tk))
+	au, err := h.q.GetUserPublicByID(context.Background(), assigneeID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to create task")
+	}
+	return c.Status(fiber.StatusCreated).JSON(taskToDetailResponse(tk, userSummary{
+		ID:    au.ID.String(),
+		Email: au.Email,
+		Name:  au.Name,
+	}))
 }
 
 // ListTasks lists tasks with pagination.
@@ -223,16 +326,20 @@ func (h *Handler) ListTasks(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
-	var items []sqlcdb.Task
+	var items []taskResponse
 	var total int64
 
 	if isAdmin && boardIDStr == "" {
-		items, err = h.q.ListTasksAll(context.Background(), sqlcdb.ListTasksAllParams{
+		rows, err := h.q.ListTasksAllWithAssignee(context.Background(), sqlcdb.ListTasksAllWithAssigneeParams{
 			Limit:  pg.Limit,
 			Offset: pg.Offset,
 		})
 		if err != nil {
 			return fiber.NewError(fiber.StatusInternalServerError, "failed to list tasks")
+		}
+		items = make([]taskResponse, 0, len(rows))
+		for _, r := range rows {
+			items = append(items, taskListAllRowToResponse(r))
 		}
 		total, err = h.q.CountTasksAll(context.Background())
 		if err != nil {
@@ -248,13 +355,17 @@ func (h *Handler) ListTasks(c *fiber.Ctx) error {
 		}
 
 		if isAdmin {
-			items, err = h.q.ListTasksByBoard(context.Background(), sqlcdb.ListTasksByBoardParams{
+			rows, err := h.q.ListTasksByBoardWithAssignee(context.Background(), sqlcdb.ListTasksByBoardWithAssigneeParams{
 				BoardID: boardID,
 				Limit:   pg.Limit,
 				Offset:  pg.Offset,
 			})
 			if err != nil {
 				return fiber.NewError(fiber.StatusInternalServerError, "failed to list tasks")
+			}
+			items = make([]taskResponse, 0, len(rows))
+			for _, r := range rows {
+				items = append(items, taskListRowToResponse(r))
 			}
 			total, err = h.q.CountTasksByBoard(context.Background(), boardID)
 			if err != nil {
@@ -285,7 +396,11 @@ func (h *Handler) ListTasks(c *fiber.Ctx) error {
 				}
 				return fiber.NewError(fiber.StatusInternalServerError, "failed to list tasks")
 			}
-			if ws.OwnerUserID != userID {
+			ok, err := h.hasWorkspaceAccess(context.Background(), ws, userID)
+			if err != nil {
+				return fiber.NewError(fiber.StatusInternalServerError, "failed to list tasks")
+			}
+			if !ok {
 				return c.JSON(listTasksResponse{
 					Items:  []taskResponse{},
 					Limit:  pg.Limit,
@@ -293,13 +408,17 @@ func (h *Handler) ListTasks(c *fiber.Ctx) error {
 					Total:  0,
 				})
 			}
-			items, err = h.q.ListTasksByBoard(context.Background(), sqlcdb.ListTasksByBoardParams{
+			rows, err := h.q.ListTasksByBoardWithAssignee(context.Background(), sqlcdb.ListTasksByBoardWithAssigneeParams{
 				BoardID: boardID,
 				Limit:   pg.Limit,
 				Offset:  pg.Offset,
 			})
 			if err != nil {
 				return fiber.NewError(fiber.StatusInternalServerError, "failed to list tasks")
+			}
+			items = make([]taskResponse, 0, len(rows))
+			for _, r := range rows {
+				items = append(items, taskListRowToResponse(r))
 			}
 			total, err = h.q.CountTasksByBoard(context.Background(), boardID)
 			if err != nil {
@@ -308,16 +427,8 @@ func (h *Handler) ListTasks(c *fiber.Ctx) error {
 		}
 	}
 
-	out := make([]taskResponse, 0, len(items))
-	for _, t := range items {
-		out = append(out, taskResponse{
-			ID:      t.ID.String(),
-			BoardID: t.BoardID.String(),
-			Title:   t.Title,
-		})
-	}
 	return c.JSON(listTasksResponse{
-		Items:  out,
+		Items:  items,
 		Limit:  pg.Limit,
 		Offset: pg.Offset,
 		Total:  total,
@@ -346,7 +457,7 @@ func (h *Handler) GetTask(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, "invalid id")
 	}
 
-	t, err := h.q.GetTaskByID(context.Background(), id)
+	r, err := h.q.GetTaskByIDWithAssignee(context.Background(), id)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return fiber.NewError(fiber.StatusNotFound, "task not found")
@@ -354,7 +465,7 @@ func (h *Handler) GetTask(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusInternalServerError, "failed to get task")
 	}
 
-	b, err := h.q.GetBoardByID(context.Background(), t.BoardID)
+	b, err := h.q.GetBoardByID(context.Background(), r.BoardID)
 	if err != nil {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
@@ -362,11 +473,17 @@ func (h *Handler) GetTask(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
-	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "task not found")
+	if role, ok := middleware.AuthRole(c); !ok || role != "admin" {
+		ok, err := h.hasWorkspaceAccess(context.Background(), ws, userID)
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to get task")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "task not found")
+		}
 	}
 
-	return c.JSON(taskToDetailResponse(t))
+	return c.JSON(taskRowToDetailResponse(r))
 }
 
 type updateTaskRequest struct {
@@ -419,7 +536,11 @@ func (h *Handler) UpdateTask(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
-	if ws.OwnerUserID != userID {
+	accessOK, err := h.hasWorkspaceAccess(context.Background(), ws, userID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to update task")
+	}
+	if !accessOK {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
 
@@ -446,13 +567,16 @@ func (h *Handler) UpdateTask(c *fiber.Ctx) error {
 		due = pgtype.Timestamptz{Time: dt.UTC(), Valid: true}
 	}
 
-	var assigned pgtype.UUID
+	assigneeID := t.AssignedToUserID
 	if req.AssignedToUserID != "" {
 		aid, err := uuid.Parse(req.AssignedToUserID)
 		if err != nil {
 			return fiber.NewError(fiber.StatusBadRequest, "invalid assigned_to_user_id")
 		}
-		assigned = pgtype.UUID{Bytes: aid, Valid: true}
+		assigneeID = aid
+	}
+	if err := h.ensureAssigneeInWorkspace(context.Background(), ws, assigneeID); err != nil {
+		return err
 	}
 
 	status := strings.TrimSpace(req.Status)
@@ -467,13 +591,21 @@ func (h *Handler) UpdateTask(c *fiber.Ctx) error {
 		Status:           status,
 		Priority:         int32(req.Priority),
 		DueAt:            due,
-		AssignedToUserID: assigned,
+		AssignedToUserID: assigneeID,
 	})
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "failed to update task")
 	}
 
-	return c.JSON(taskToDetailResponse(updated))
+	au, err := h.q.GetUserPublicByID(context.Background(), assigneeID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to update task")
+	}
+	return c.JSON(taskToDetailResponse(updated, userSummary{
+		ID:    au.ID.String(),
+		Email: au.Email,
+		Name:  au.Name,
+	}))
 }
 
 // DeleteTask deletes a task.
@@ -514,7 +646,11 @@ func (h *Handler) DeleteTask(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
-	if ws.OwnerUserID != userID {
+	accessOK, err := h.hasWorkspaceAccess(context.Background(), ws, userID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to delete task")
+	}
+	if !accessOK {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
 

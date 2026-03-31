@@ -18,6 +18,19 @@ LIMIT $2 OFFSET $3;
 SELECT count(*) FROM workspaces
 WHERE owner_user_id = $1;
 
+-- name: ListWorkspacesForUser :many
+SELECT w.*
+FROM workspaces w
+JOIN workspace_members wm ON wm.workspace_id = w.id
+WHERE wm.user_id = $1
+ORDER BY w.created_at DESC, w.id DESC
+LIMIT $2 OFFSET $3;
+
+-- name: CountWorkspacesForUser :one
+SELECT count(*)
+FROM workspace_members wm
+WHERE wm.user_id = $1;
+
 -- name: ListWorkspacesAll :many
 SELECT * FROM workspaces
 ORDER BY created_at DESC, id DESC

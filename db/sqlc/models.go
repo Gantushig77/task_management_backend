@@ -54,7 +54,7 @@ type Task struct {
 	Priority         int32              `json:"priority"`
 	DueAt            pgtype.Timestamptz `json:"due_at"`
 	CreatedByUserID  uuid.UUID          `json:"created_by_user_id"`
-	AssignedToUserID pgtype.UUID        `json:"assigned_to_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
 	CreatedAt        pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
 }

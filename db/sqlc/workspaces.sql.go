@@ -34,6 +34,19 @@ func (q *Queries) CountWorkspacesByOwner(ctx context.Context, ownerUserID uuid.U
 	return count, err
 }
 
+const countWorkspacesForUser = `-- name: CountWorkspacesForUser :one
+SELECT count(*)
+FROM workspace_members wm
+WHERE wm.user_id = $1
+`
+
+func (q *Queries) CountWorkspacesForUser(ctx context.Context, userID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countWorkspacesForUser, userID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createWorkspace = `-- name: CreateWorkspace :one
 INSERT INTO workspaces (owner_user_id, name)
 VALUES ($1, $2)
@@ -139,6 +152,47 @@ type ListWorkspacesByOwnerParams struct {
 
 func (q *Queries) ListWorkspacesByOwner(ctx context.Context, arg ListWorkspacesByOwnerParams) ([]Workspace, error) {
 	rows, err := q.db.Query(ctx, listWorkspacesByOwner, arg.OwnerUserID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Workspace{}
+	for rows.Next() {
+		var i Workspace
+		if err := rows.Scan(
+			&i.ID,
+			&i.OwnerUserID,
+			&i.Name,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listWorkspacesForUser = `-- name: ListWorkspacesForUser :many
+SELECT w.id, w.owner_user_id, w.name, w.created_at, w.updated_at
+FROM workspaces w
+JOIN workspace_members wm ON wm.workspace_id = w.id
+WHERE wm.user_id = $1
+ORDER BY w.created_at DESC, w.id DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListWorkspacesForUserParams struct {
+	UserID uuid.UUID `json:"user_id"`
+	Limit  int32     `json:"limit"`
+	Offset int32     `json:"offset"`
+}
+
+func (q *Queries) ListWorkspacesForUser(ctx context.Context, arg ListWorkspacesForUserParams) ([]Workspace, error) {
+	rows, err := q.db.Query(ctx, listWorkspacesForUser, arg.UserID, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}

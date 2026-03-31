@@ -21,6 +21,7 @@ func Register(r fiber.Router, dep Dependencies) {
 	g.Post("/login", h.Login)
 	g.Get("/verify-email", h.VerifyEmail)
 	g.Post("/reset-password/request", h.RequestPasswordReset)
+	g.Get("/reset-password/confirm", h.PasswordResetPage)
 	g.Post("/reset-password/confirm", h.ConfirmPasswordReset)
 
 	// Backward-compatible alias

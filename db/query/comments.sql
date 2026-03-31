@@ -14,6 +14,18 @@ WHERE task_id = $1
 ORDER BY created_at ASC, id ASC
 LIMIT $2 OFFSET $3;
 
+-- name: ListCommentsByTaskWithAuthor :many
+SELECT
+  c.*,
+  u.id AS author_id,
+  u.email AS author_email,
+  u.name AS author_name
+FROM comments c
+JOIN users u ON u.id = c.author_user_id
+WHERE c.task_id = $1
+ORDER BY c.created_at ASC, c.id ASC
+LIMIT $2 OFFSET $3;
+
 -- name: CountCommentsByTask :one
 SELECT count(*) FROM comments
 WHERE task_id = $1;

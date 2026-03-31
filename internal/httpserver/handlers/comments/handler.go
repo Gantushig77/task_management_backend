@@ -36,10 +36,17 @@ type createCommentRequest struct {
 	Body string `json:"body" validate:"required,min=1"`
 }
 
+type commentUserResponse struct {
+	ID    string `json:"id"`
+	Email string `json:"email"`
+	Name  string `json:"name"`
+}
+
 type commentResponse struct {
-	ID     string `json:"id"`
-	TaskID string `json:"task_id"`
-	Body   string `json:"body"`
+	ID     string              `json:"id"`
+	TaskID string              `json:"task_id"`
+	Body   string              `json:"body"`
+	Author commentUserResponse `json:"author"`
 }
 
 type listCommentsResponse struct {
@@ -101,7 +108,16 @@ func (h *Handler) CreateComment(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusNotFound, "task not found")
 	}
 	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "task not found")
+		ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{
+			WorkspaceID: ws.ID,
+			UserID:      userID,
+		})
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to create comment")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "task not found")
+		}
 	}
 
 	created, err := h.q.CreateComment(context.Background(), sqlcdb.CreateCommentParams{
@@ -113,10 +129,20 @@ func (h *Handler) CreateComment(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusInternalServerError, "failed to create comment")
 	}
 
+	author, err := h.q.GetUserPublicByID(context.Background(), userID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "failed to create comment")
+	}
+
 	return c.Status(fiber.StatusCreated).JSON(commentResponse{
 		ID:     created.ID.String(),
 		TaskID: created.TaskID.String(),
 		Body:   created.Body,
+		Author: commentUserResponse{
+			ID:    author.ID.String(),
+			Email: author.Email,
+			Name:  author.Name,
+		},
 	})
 }
 
@@ -179,11 +205,23 @@ func (h *Handler) ListComments(c *fiber.Ctx) error {
 	}
 	if role, ok := middleware.AuthRole(c); !ok || role != "admin" {
 		if ws.OwnerUserID != userID {
+			ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{
+				WorkspaceID: ws.ID,
+				UserID:      userID,
+			})
+			if err != nil {
+				return fiber.NewError(fiber.StatusInternalServerError, "failed to list comments")
+			}
+			if ok {
+				goto authorizedListComments
+			}
 			return c.JSON(empty)
 		}
 	}
 
-	items, err := h.q.ListCommentsByTask(context.Background(), sqlcdb.ListCommentsByTaskParams{
+authorizedListComments:
+
+	items, err := h.q.ListCommentsByTaskWithAuthor(context.Background(), sqlcdb.ListCommentsByTaskWithAuthorParams{
 		TaskID: taskID,
 		Limit:  pg.Limit,
 		Offset: pg.Offset,
@@ -203,6 +241,11 @@ func (h *Handler) ListComments(c *fiber.Ctx) error {
 			ID:     cm.ID.String(),
 			TaskID: cm.TaskID.String(),
 			Body:   cm.Body,
+			Author: commentUserResponse{
+				ID:    cm.AuthorID.String(),
+				Email: cm.AuthorEmail,
+				Name:  cm.AuthorName,
+			},
 		})
 	}
 	return c.JSON(listCommentsResponse{
@@ -214,6 +257,18 @@ func (h *Handler) ListComments(c *fiber.Ctx) error {
 }
 
 // ListCommentsAll lists all comments with pagination (admin only).
+//
+// @Summary List all comments (admin)
+// @Tags Comment
+// @Produce json
+// @Security BearerAuth
+// @Param limit query int false "Limit" default(20)
+// @Param offset query int false "Offset" default(0)
+// @Success 200 {object} listCommentsResponse
+// @Failure 401 {object} middleware.APIError
+// @Failure 403 {object} middleware.APIError
+// @Failure 500 {object} middleware.APIError
+// @Router /comments [get]
 func (h *Handler) ListCommentsAll(c *fiber.Ctx) error {
 	if _, ok := middleware.AuthUserID(c); !ok {
 		return fiber.NewError(fiber.StatusUnauthorized, "unauthorized")

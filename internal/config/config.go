@@ -16,10 +16,10 @@ type Config struct {
 	DatabaseURL string `env:"DATABASE_URL,required"`
 
 	JWTIssuer    string        `env:"JWT_ISSUER" envDefault:"task-management-backend"`
-	JWTAccessTTL time.Duration `env:"JWT_ACCESS_TTL" envDefault:"15m"`
+	JWTAccessTTL time.Duration `env:"JWT_ACCESS_TTL" envDefault:"640m"`
 	JWTSecret    string        `env:"JWT_SECRET,required"`
 
-	RateLimitMax    int           `env:"RATE_LIMIT_MAX" envDefault:"60"`
+	RateLimitMax    int           `env:"RATE_LIMIT_MAX" envDefault:"300"`
 	RateLimitWindow time.Duration `env:"RATE_LIMIT_WINDOW" envDefault:"60s"`
 
 	SMTPHost     string `env:"SMTP_HOST" envDefault:"localhost"`

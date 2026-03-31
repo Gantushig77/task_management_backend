@@ -7,6 +7,7 @@ import (
 	"github.com/Gantushig77/task_management_backend/internal/httpserver/routes/boards"
 	"github.com/Gantushig77/task_management_backend/internal/httpserver/routes/comments"
 	"github.com/Gantushig77/task_management_backend/internal/httpserver/routes/tasks"
+	"github.com/Gantushig77/task_management_backend/internal/httpserver/routes/users"
 	"github.com/Gantushig77/task_management_backend/internal/httpserver/routes/workspaces"
 	"github.com/gofiber/fiber/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -30,10 +31,10 @@ func Register(app *fiber.App, dep Dependencies) {
 	boards.Register(protected, boards.Dependencies{Config: dep.Config, DB: dep.DB})
 	tasks.Register(protected, tasks.Dependencies{Config: dep.Config, DB: dep.DB})
 	comments.Register(protected, comments.Dependencies{Config: dep.Config, DB: dep.DB})
+	users.Register(protected, users.Dependencies{Config: dep.Config, DB: dep.DB})
 
 	admin := api.Group("/admin", authn.RequireAuth(), authn.RequireRole("admin"))
 	admin.Get("/users", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotImplemented).JSON(fiber.Map{"message": "admin list users: TODO"})
 	})
 }
-

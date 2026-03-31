@@ -23,6 +23,23 @@ type Handler struct {
 	v   *validation.Validator
 }
 
+func (h *Handler) canAccessWorkspace(ctx context.Context, workspaceID, userID uuid.UUID) (bool, error) {
+	ws, err := h.q.GetWorkspaceByID(ctx, workspaceID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	if ws.OwnerUserID == userID {
+		return true, nil
+	}
+	return h.q.IsWorkspaceMember(ctx, sqlcdb.IsWorkspaceMemberParams{
+		WorkspaceID: workspaceID,
+		UserID:      userID,
+	})
+}
+
 func New(cfg config.Config, db *pgxpool.Pool) *Handler {
 	return &Handler{
 		cfg: cfg,
@@ -94,7 +111,13 @@ func (h *Handler) CreateBoard(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusInternalServerError, "failed to create board")
 	}
 	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "workspace not found")
+		ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{WorkspaceID: wsID, UserID: userID})
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to create board")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "workspace not found")
+		}
 	}
 
 	b, err := h.q.CreateBoard(context.Background(), sqlcdb.CreateBoardParams{
@@ -197,12 +220,18 @@ func (h *Handler) ListBoards(c *fiber.Ctx) error {
 				return fiber.NewError(fiber.StatusInternalServerError, "failed to list boards")
 			}
 			if ws.OwnerUserID != userID {
-				return c.JSON(listBoardsResponse{
-					Items:  []boardResponse{},
-					Limit:  pg.Limit,
-					Offset: pg.Offset,
-					Total:  0,
-				})
+				ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{WorkspaceID: wsID, UserID: userID})
+				if err != nil {
+					return fiber.NewError(fiber.StatusInternalServerError, "failed to list boards")
+				}
+				if !ok {
+					return c.JSON(listBoardsResponse{
+						Items:  []boardResponse{},
+						Limit:  pg.Limit,
+						Offset: pg.Offset,
+						Total:  0,
+					})
+				}
 			}
 			items, err = h.q.ListBoardsByWorkspace(context.Background(), sqlcdb.ListBoardsByWorkspaceParams{
 				WorkspaceID: wsID,
@@ -271,7 +300,13 @@ func (h *Handler) GetBoard(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusNotFound, "board not found")
 	}
 	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "board not found")
+		ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{WorkspaceID: ws.ID, UserID: userID})
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to get board")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "board not found")
+		}
 	}
 
 	return c.JSON(boardResponse{
@@ -325,7 +360,13 @@ func (h *Handler) UpdateBoard(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusNotFound, "board not found")
 	}
 	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "board not found")
+		ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{WorkspaceID: ws.ID, UserID: userID})
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to update board")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "board not found")
+		}
 	}
 
 	var req updateBoardRequest
@@ -392,7 +433,13 @@ func (h *Handler) DeleteBoard(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusNotFound, "board not found")
 	}
 	if ws.OwnerUserID != userID {
-		return fiber.NewError(fiber.StatusNotFound, "board not found")
+		ok, err := h.q.IsWorkspaceMember(context.Background(), sqlcdb.IsWorkspaceMemberParams{WorkspaceID: ws.ID, UserID: userID})
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "failed to delete board")
+		}
+		if !ok {
+			return fiber.NewError(fiber.StatusNotFound, "board not found")
+		}
 	}
 
 	if err := h.q.DeleteBoard(context.Background(), id); err != nil {

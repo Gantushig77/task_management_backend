@@ -51,7 +51,7 @@ type CreateTaskParams struct {
 	Priority         int32              `json:"priority"`
 	DueAt            pgtype.Timestamptz `json:"due_at"`
 	CreatedByUserID  uuid.UUID          `json:"created_by_user_id"`
-	AssignedToUserID pgtype.UUID        `json:"assigned_to_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
 }
 
 func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error) {
@@ -117,6 +117,57 @@ func (q *Queries) GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error) {
 	return i, err
 }
 
+const getTaskByIDWithAssignee = `-- name: GetTaskByIDWithAssignee :one
+SELECT
+  t.id, t.board_id, t.title, t.description, t.status, t.priority, t.due_at, t.created_by_user_id, t.assigned_to_user_id, t.created_at, t.updated_at,
+  u.id AS assignee_id,
+  u.email AS assignee_email,
+  u.name AS assignee_name
+FROM tasks t
+JOIN users u ON u.id = t.assigned_to_user_id
+WHERE t.id = $1
+LIMIT 1
+`
+
+type GetTaskByIDWithAssigneeRow struct {
+	ID               uuid.UUID          `json:"id"`
+	BoardID          uuid.UUID          `json:"board_id"`
+	Title            string             `json:"title"`
+	Description      string             `json:"description"`
+	Status           string             `json:"status"`
+	Priority         int32              `json:"priority"`
+	DueAt            pgtype.Timestamptz `json:"due_at"`
+	CreatedByUserID  uuid.UUID          `json:"created_by_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+	AssigneeID       uuid.UUID          `json:"assignee_id"`
+	AssigneeEmail    string             `json:"assignee_email"`
+	AssigneeName     string             `json:"assignee_name"`
+}
+
+func (q *Queries) GetTaskByIDWithAssignee(ctx context.Context, id uuid.UUID) (GetTaskByIDWithAssigneeRow, error) {
+	row := q.db.QueryRow(ctx, getTaskByIDWithAssignee, id)
+	var i GetTaskByIDWithAssigneeRow
+	err := row.Scan(
+		&i.ID,
+		&i.BoardID,
+		&i.Title,
+		&i.Description,
+		&i.Status,
+		&i.Priority,
+		&i.DueAt,
+		&i.CreatedByUserID,
+		&i.AssignedToUserID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AssigneeID,
+		&i.AssigneeEmail,
+		&i.AssigneeName,
+	)
+	return i, err
+}
+
 const listTasksAll = `-- name: ListTasksAll :many
 SELECT id, board_id, title, description, status, priority, due_at, created_by_user_id, assigned_to_user_id, created_at, updated_at FROM tasks
 ORDER BY created_at DESC, id DESC
@@ -149,6 +200,75 @@ func (q *Queries) ListTasksAll(ctx context.Context, arg ListTasksAllParams) ([]T
 			&i.AssignedToUserID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTasksAllWithAssignee = `-- name: ListTasksAllWithAssignee :many
+SELECT
+  t.id, t.board_id, t.title, t.description, t.status, t.priority, t.due_at, t.created_by_user_id, t.assigned_to_user_id, t.created_at, t.updated_at,
+  u.id AS assignee_id,
+  u.email AS assignee_email,
+  u.name AS assignee_name
+FROM tasks t
+JOIN users u ON u.id = t.assigned_to_user_id
+ORDER BY t.created_at DESC, t.id DESC
+LIMIT $1 OFFSET $2
+`
+
+type ListTasksAllWithAssigneeParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+type ListTasksAllWithAssigneeRow struct {
+	ID               uuid.UUID          `json:"id"`
+	BoardID          uuid.UUID          `json:"board_id"`
+	Title            string             `json:"title"`
+	Description      string             `json:"description"`
+	Status           string             `json:"status"`
+	Priority         int32              `json:"priority"`
+	DueAt            pgtype.Timestamptz `json:"due_at"`
+	CreatedByUserID  uuid.UUID          `json:"created_by_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+	AssigneeID       uuid.UUID          `json:"assignee_id"`
+	AssigneeEmail    string             `json:"assignee_email"`
+	AssigneeName     string             `json:"assignee_name"`
+}
+
+func (q *Queries) ListTasksAllWithAssignee(ctx context.Context, arg ListTasksAllWithAssigneeParams) ([]ListTasksAllWithAssigneeRow, error) {
+	rows, err := q.db.Query(ctx, listTasksAllWithAssignee, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListTasksAllWithAssigneeRow{}
+	for rows.Next() {
+		var i ListTasksAllWithAssigneeRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.BoardID,
+			&i.Title,
+			&i.Description,
+			&i.Status,
+			&i.Priority,
+			&i.DueAt,
+			&i.CreatedByUserID,
+			&i.AssignedToUserID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.AssigneeID,
+			&i.AssigneeEmail,
+			&i.AssigneeName,
 		); err != nil {
 			return nil, err
 		}
@@ -205,6 +325,77 @@ func (q *Queries) ListTasksByBoard(ctx context.Context, arg ListTasksByBoardPara
 	return items, nil
 }
 
+const listTasksByBoardWithAssignee = `-- name: ListTasksByBoardWithAssignee :many
+SELECT
+  t.id, t.board_id, t.title, t.description, t.status, t.priority, t.due_at, t.created_by_user_id, t.assigned_to_user_id, t.created_at, t.updated_at,
+  u.id AS assignee_id,
+  u.email AS assignee_email,
+  u.name AS assignee_name
+FROM tasks t
+JOIN users u ON u.id = t.assigned_to_user_id
+WHERE t.board_id = $1
+ORDER BY t.created_at DESC, t.id DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListTasksByBoardWithAssigneeParams struct {
+	BoardID uuid.UUID `json:"board_id"`
+	Limit   int32     `json:"limit"`
+	Offset  int32     `json:"offset"`
+}
+
+type ListTasksByBoardWithAssigneeRow struct {
+	ID               uuid.UUID          `json:"id"`
+	BoardID          uuid.UUID          `json:"board_id"`
+	Title            string             `json:"title"`
+	Description      string             `json:"description"`
+	Status           string             `json:"status"`
+	Priority         int32              `json:"priority"`
+	DueAt            pgtype.Timestamptz `json:"due_at"`
+	CreatedByUserID  uuid.UUID          `json:"created_by_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+	AssigneeID       uuid.UUID          `json:"assignee_id"`
+	AssigneeEmail    string             `json:"assignee_email"`
+	AssigneeName     string             `json:"assignee_name"`
+}
+
+func (q *Queries) ListTasksByBoardWithAssignee(ctx context.Context, arg ListTasksByBoardWithAssigneeParams) ([]ListTasksByBoardWithAssigneeRow, error) {
+	rows, err := q.db.Query(ctx, listTasksByBoardWithAssignee, arg.BoardID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListTasksByBoardWithAssigneeRow{}
+	for rows.Next() {
+		var i ListTasksByBoardWithAssigneeRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.BoardID,
+			&i.Title,
+			&i.Description,
+			&i.Status,
+			&i.Priority,
+			&i.DueAt,
+			&i.CreatedByUserID,
+			&i.AssignedToUserID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.AssigneeID,
+			&i.AssigneeEmail,
+			&i.AssigneeName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateTask = `-- name: UpdateTask :one
 UPDATE tasks
 SET
@@ -226,7 +417,7 @@ type UpdateTaskParams struct {
 	Status           string             `json:"status"`
 	Priority         int32              `json:"priority"`
 	DueAt            pgtype.Timestamptz `json:"due_at"`
-	AssignedToUserID pgtype.UUID        `json:"assigned_to_user_id"`
+	AssignedToUserID uuid.UUID          `json:"assigned_to_user_id"`
 }
 
 func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, error) {

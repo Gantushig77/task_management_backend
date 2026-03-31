@@ -19,6 +19,8 @@ func Register(r fiber.Router, dep Dependencies) {
 	g.Post("/", h.CreateWorkspace)
 	g.Get("/", h.ListWorkspaces)
 	g.Get("/:id", h.GetWorkspace)
+	g.Post("/:id/invite", h.InviteWorkspaceMember)
+	g.Get("/:id/members", h.ListWorkspaceMembers)
 	g.Put("/:id", h.UpdateWorkspace)
 	g.Delete("/:id", h.DeleteWorkspace)
 }

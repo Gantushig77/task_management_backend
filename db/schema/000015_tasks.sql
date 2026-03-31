@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   priority int NOT NULL DEFAULT 0,
   due_at timestamptz NULL,
   created_by_user_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  assigned_to_user_id uuid NULL REFERENCES users(id) ON DELETE SET NULL,
+  assigned_to_user_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );

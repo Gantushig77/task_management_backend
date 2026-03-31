@@ -8,6 +8,12 @@ SELECT * FROM users
 WHERE id = $1
 LIMIT 1;
 
+-- name: GetUserPublicByID :one
+SELECT id, email, name, role, email_verified_at, created_at, updated_at
+FROM users
+WHERE id = $1
+LIMIT 1;
+
 -- name: GetUserByEmail :one
 SELECT * FROM users
 WHERE email = $1

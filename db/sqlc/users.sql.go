@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createUser = `-- name: CreateUser :one
@@ -81,6 +82,38 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.Email,
 		&i.Name,
 		&i.PasswordHash,
+		&i.Role,
+		&i.EmailVerifiedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getUserPublicByID = `-- name: GetUserPublicByID :one
+SELECT id, email, name, role, email_verified_at, created_at, updated_at
+FROM users
+WHERE id = $1
+LIMIT 1
+`
+
+type GetUserPublicByIDRow struct {
+	ID              uuid.UUID          `json:"id"`
+	Email           string             `json:"email"`
+	Name            string             `json:"name"`
+	Role            string             `json:"role"`
+	EmailVerifiedAt pgtype.Timestamptz `json:"email_verified_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+}
+
+func (q *Queries) GetUserPublicByID(ctx context.Context, id uuid.UUID) (GetUserPublicByIDRow, error) {
+	row := q.db.QueryRow(ctx, getUserPublicByID, id)
+	var i GetUserPublicByIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
 		&i.Role,
 		&i.EmailVerifiedAt,
 		&i.CreatedAt,
