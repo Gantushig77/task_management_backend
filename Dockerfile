@@ -29,13 +29,28 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
   -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
   -o /out/api ./cmd/api
 
-FROM gcr.io/distroless/static-debian12:nonroot AS runtime
+# Build migrate CLI (used at container startup)
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+  go build -trimpath -ldflags="-s -w" \
+  -o /out/migrate ./cmd/migrate
+
+FROM alpine:${ALPINE_VERSION} AS runtime
 
 WORKDIR /app
+
+RUN apk add --no-cache ca-certificates && update-ca-certificates
+
 COPY --from=build /out/api /app/api
+COPY --from=build /out/migrate /app/migrate
+COPY db/migrations /app/db/migrations
+COPY entrypoint.sh /app/entrypoint.sh
+
+RUN addgroup -S app && adduser -S app -G app \
+  && chmod +x /app/entrypoint.sh \
+  && chown -R app:app /app
 
 EXPOSE 8080
 
-USER nonroot:nonroot
+USER app:app
 
-ENTRYPOINT ["/app/api"]
+ENTRYPOINT ["/app/entrypoint.sh"]

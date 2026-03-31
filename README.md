@@ -99,3 +99,16 @@ go run ./cmd/api
 - **API base path**: `/api`
 - **Auth header**: `Authorization: Bearer <token>`
 
+## Deploy (Railway)
+The simplest path is to deploy using the repo `Dockerfile`. The container will run DB migrations automatically on startup, then start the API.
+
+### Railway environment variables (minimum)
+- **`DATABASE_URL`**: Railway Postgres connection string
+- **`JWT_SECRET`**: strong random value
+- **`HTTP_ADDR`**: `0.0.0.0:${PORT}` (Railway provides `PORT`)
+- **`APP_PUBLIC_URL`**: your Railway public URL (used in email links)
+
+### Optional (email)
+If you want email verification / password reset emails to work in production, configure real SMTP:
+- **`SMTP_HOST`**, **`SMTP_PORT`**, **`SMTP_USERNAME`**, **`SMTP_PASSWORD`**, **`SMTP_FROM`**
+

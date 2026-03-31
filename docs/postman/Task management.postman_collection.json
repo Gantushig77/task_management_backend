@@ -1,0 +1,2372 @@
+{
+  "info": {
+    "_postman_id": "fa1a8002-d89b-4e97-b2ba-d7c8d04fc774",
+    "name": "Task management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7247127",
+    "_collection_link": "https://go.postman.co/collection/7247127-fa1a8002-d89b-4e97-b2ba-d7c8d04fc774?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if(pm.response.code === 200) {",
+                  "    const body = pm.response.json()",
+                  "    if (body.access_token != undefined && body.access_token != \"\") {",
+                  "        pm.collectionVariables.set(\"task-management-token\", body.access_token)",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Jane\",\n    \"email\": \"user2@gmail.com\",\n    \"password\":\"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/auth/register",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Temp token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"password\":\"Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/register",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:25:38 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "432"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "6e92a3d2-a232-4fda-b2cb-a503016d7e39"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXNrLW1hbmFnZW1lbnQtYmFja2VuZCIsInN1YiI6IjJkN2NlOTViLTBkOTgtNDI5ZC1hNjgwLTliMDk2NjcxZDdlNiIsImF1ZCI6WyJ0YXNrLW1hbmFnZW1lbnQtYmFja2VuZCJdLCJleHAiOjE3NzQ5MjI3MzgsIm5iZiI6MTc3NDg4NDMzOCwiaWF0IjoxNzc0ODg0MzM4LCJ1aWQiOiIyZDdjZTk1Yi0wZDk4LTQyOWQtYTY4MC05YjA5NjY3MWQ3ZTYiLCJyb2xlIjoidXNlciJ9.CFVmgSBEzRE6-xUKeDl9zS10lKHZ_081Wl4ZcD5jW-4\",\n    \"expires_at\": \"2026-03-31T02:05:38Z\"\n}"
+            },
+            {
+              "name": "Already created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"password\":\"Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/register",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:28:36 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "56"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7392a3d2-a232-4fda-b2cb-a503016d7e39"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"code\": \"Conflict\",\n    \"message\": \"email already registered\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/auth/verify-email?token=389f5380c4024ced7e0ff6b3c51980363c487f49112da4f551b17cbfb98d738d",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "389f5380c4024ced7e0ff6b3c51980363c487f49112da4f551b17cbfb98d738d"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Verify email",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/verify-email?token=389f5380c4024ced7e0ff6b3c51980363c487f49112da4f551b17cbfb98d738d",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "verify-email"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "389f5380c4024ced7e0ff6b3c51980363c487f49112da4f551b17cbfb98d738d"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:28:07 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "28"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7192a3d2-a232-4fda-b2cb-a503016d7e39"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "1"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"email verified\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if(pm.response.code === 200) {",
+                  "    const body = pm.response.json()",
+                  "    if (body.access_token != undefined && body.access_token != \"\") {",
+                  "        pm.collectionVariables.set(\"task-management-token\", body.access_token)",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"password\":\"Test@123\"\n\n    // \"email\": \"user2@gmail.com\",\n    // \"password\":\"Test@123\"\n\n    // \"email\": \"admin@task-management.local\",\n    // \"password\":\"admin12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/auth/login",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Successful login",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"password\":\"Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/login",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:34:14 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "432"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7892a3d2-a232-4fda-b2cb-a503016d7e39"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXNrLW1hbmFnZW1lbnQtYmFja2VuZCIsInN1YiI6IjJkN2NlOTViLTBkOTgtNDI5ZC1hNjgwLTliMDk2NjcxZDdlNiIsImF1ZCI6WyJ0YXNrLW1hbmFnZW1lbnQtYmFja2VuZCJdLCJleHAiOjE3NzQ5MjMyNTUsIm5iZiI6MTc3NDg4NDg1NSwiaWF0IjoxNzc0ODg0ODU1LCJ1aWQiOiIyZDdjZTk1Yi0wZDk4LTQyOWQtYTY4MC05YjA5NjY3MWQ3ZTYiLCJyb2xlIjoidXNlciJ9.vK7_wvWActIvsvMg1LZdBNYR6aXLAabInGI6kPdjXgA\",\n    \"expires_at\": \"2026-03-31T02:14:15Z\"\n}"
+            },
+            {
+              "name": "Invalid credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"password\":\"Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/login",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 16:03:19 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "55"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "9904246a-c3bc-4ef4-bea4-493435227ec9"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"code\": \"Unauthorized\",\n    \"message\": \"invalid credentials\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reset password request",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user1@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/auth/reset-password/request",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset-password",
+                "request"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Reset password request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/auth/reset-password/request",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "reset-password",
+                    "request"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:59:45 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "61"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "9504246a-c3bc-4ef4-bea4-493435227ec9"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "39"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"if the email exists, a reset link has been sent\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "User profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/me",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "User profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/me",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 03:39:19 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "217"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "4be3de5c-2d38-4347-9431-c5ae10d2da1b"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"e32fc3b8-5787-4774-981c-f2c8c409a400\",\n    \"email\": \"user2@gmail.com\",\n    \"name\": \"Murlock\",\n    \"role\": \"user\",\n    \"email_verified_at\": \"2026-03-30T17:14:58Z\",\n    \"created_at\": \"2026-03-30T17:14:49Z\",\n    \"updated_at\": \"2026-03-30T17:14:58Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Workspace",
+      "item": [
+        {
+          "name": "List workspaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces?limit=10&offset=0",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "List workspaces",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces?limit=20&offset=0",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:42:27 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "186"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7b2bef43-54ef-437f-9383-90dcf746b39b"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "51"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "39"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"items\": [\n        {\n            \"id\": \"028de545-433f-4f37-8c58-4bf48d9fec5d\",\n            \"name\": \"Second workspace\"\n        },\n        {\n            \"id\": \"020bb23b-32d3-459b-a06c-8d33a480ce3b\",\n            \"name\": \"First workspace\"\n        }\n    ],\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create workspace",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Third workspace\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create workspace",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"First workspace\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:36:48 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "70"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7c92a3d2-a232-4fda-b2cb-a503016d7e39"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"020bb23b-32d3-459b-a06c-8d33a480ce3b\",\n    \"name\": \"First workspace\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update workspace",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Third workspace\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces/a6b7f79c-81a9-430d-9403-30a997a02516",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                "a6b7f79c-81a9-430d-9403-30a997a02516"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Update workspace",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Third workspace\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/a6b7f79c-81a9-430d-9403-30a997a02516",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "a6b7f79c-81a9-430d-9403-30a997a02516"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:44:36 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "70"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "832bef43-54ef-437f-9383-90dcf746b39b"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "54"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "22"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"a6b7f79c-81a9-430d-9403-30a997a02516\",\n    \"name\": \"Third workspace\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete workspace",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces/a6b7f79c-81a9-430d-9403-30a997a02516",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                "a6b7f79c-81a9-430d-9403-30a997a02516"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Delete workspace",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/a6b7f79c-81a9-430d-9403-30a997a02516",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "a6b7f79c-81a9-430d-9403-30a997a02516"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 15:45:27 GMT"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "852bef43-54ef-437f-9383-90dcf746b39b"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "56"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            }
+          ]
+        },
+        {
+          "name": "Workspace members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/members",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                "members"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Workspace members",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/members",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                    "members"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:52:30 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "471"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e5322fa9-f2c9-40b0-8907-c738e424a536"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"items\": [\n        {\n            \"workspace_id\": \"d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5\",\n            \"user\": {\n                \"id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n                \"email\": \"user1@gmail.com\",\n                \"name\": \"Steve\",\n                \"role\": \"user\",\n                \"email_verified_at\": \"2026-03-30T17:08:39Z\"\n            },\n            \"role\": \"member\"\n        },\n        {\n            \"workspace_id\": \"d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5\",\n            \"user\": {\n                \"id\": \"c1f5d72d-5319-4094-a295-c3d4c01dfabd\",\n                \"email\": \"user5@gmail.com\",\n                \"name\": \"Larry\",\n                \"role\": \"user\",\n                \"email_verified_at\": null\n            },\n            \"role\": \"member\"\n        }\n    ],\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get workspace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Get workspace",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:42:02 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "76"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e9137e5a-e66c-49c5-9019-c4dce30f85a6"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5\",\n    \"name\": \"Nineteen-th workspace\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Invite a user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user5@gmail.com\",\n    \"role\": \"member\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/invite",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                "invite"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Already a member",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user1@gmail.com\",\n    \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/invite",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:50:22 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "74"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "5f869dc5-1b1c-4cd4-ba3f-f15810d83704"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"code\": \"Conflict\",\n    \"message\": \"user is already a member of this workspace\"\n}"
+            },
+            {
+              "name": "User not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user6@gmail.com\",\n    \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/invite",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:51:12 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "47"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "60869dc5-1b1c-4cd4-ba3f-f15810d83704"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"code\": \"Not Found\",\n    \"message\": \"user not found\"\n}"
+            },
+            {
+              "name": "Invite a user",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user5@gmail.com\",\n    \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/workspaces/d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5/invite",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workspaces",
+                    "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:51:44 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "204"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "a8c8582f-8e98-4031-9928-5370a3a09b06"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"workspace_id\": \"d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5\",\n    \"user\": {\n        \"id\": \"c1f5d72d-5319-4094-a295-c3d4c01dfabd\",\n        \"email\": \"user5@gmail.com\",\n        \"name\": \"Larry\",\n        \"role\": \"user\",\n        \"email_verified_at\": null\n    },\n    \"role\": \"member\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boards",
+      "item": [
+        {
+          "name": "List Boards",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/boards?workspace_id=d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "boards"
+              ],
+              "query": [
+                {
+                  "key": "workspace_id",
+                  "value": "d66fabe2-2b6d-469e-bcf8-b2fd2457d9b5"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "List Boards",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/boards?workspace_id=b6e0ee85-a520-452e-ab00-03b3520160a3",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "boards"
+                  ],
+                  "query": [
+                    {
+                      "key": "workspace_id",
+                      "value": "b6e0ee85-a520-452e-ab00-03b3520160a3"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:27:42 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "177"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e70e66f3-6754-4bc9-8e74-e65d1f206cbd"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "55"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "35"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"items\": [\n        {\n            \"id\": \"74a45246-7a17-4567-8826-c951022f5cd5\",\n            \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n            \"name\": \"First board\",\n            \"position\": 0\n        }\n    ],\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create board",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n    \"name\": \"Second board\",\n    \"position\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/boards",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "boards"
+              ],
+              "query": [
+                {
+                  "key": "workspace_id",
+                  "value": "b6e0ee85-a520-452e-ab00-03b3520160a3",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create board",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n    \"name\": \"First board\",\n    \"position\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/boards",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "boards"
+                  ],
+                  "query": [
+                    {
+                      "key": "workspace_id",
+                      "value": "b6e0ee85-a520-452e-ab00-03b3520160a3",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:17:52 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "133"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0ec9e292-fc2d-467e-87f7-931a3467f42e"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"74a45246-7a17-4567-8826-c951022f5cd5\",\n    \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n    \"name\": \"First board\",\n    \"position\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete board",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n    \"name\": \"Second board\",\n    \"position\": 0\n}"
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/boards/f91c3aec-9991-49ca-b9d1-18e1bf3fc8b7",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "boards",
+                "f91c3aec-9991-49ca-b9d1-18e1bf3fc8b7"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Delete board",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"workspace_id\": \"b6e0ee85-a520-452e-ab00-03b3520160a3\",\n    \"name\": \"Second board\",\n    \"position\": 0\n}"
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/boards/f91c3aec-9991-49ca-b9d1-18e1bf3fc8b7",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "boards",
+                    "f91c3aec-9991-49ca-b9d1-18e1bf3fc8b7"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:29:08 GMT"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "ea0e66f3-6754-4bc9-8e74-e65d1f206cbd"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "24"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks?board_id=e989d34c-6900-47ec-9d5d-68f8a733342e",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "board_id",
+                  "value": "e989d34c-6900-47ec-9d5d-68f8a733342e"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "List tasks",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks?board_id=74a45246-7a17-4567-8826-c951022f5cd5",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ],
+                  "query": [
+                    {
+                      "key": "board_id",
+                      "value": "74a45246-7a17-4567-8826-c951022f5cd5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:38:46 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "279"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "fb0e66f3-6754-4bc9-8e74-e65d1f206cbd"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "57"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"items\": [\n        {\n            \"id\": \"fe35d18e-0725-451b-b4c5-caefd6d52ade\",\n            \"board_id\": \"74a45246-7a17-4567-8826-c951022f5cd5\",\n            \"title\": \"Task Title 2\"\n        },\n        {\n            \"id\": \"8e5cb92a-ada5-4850-9139-25ff54d19734\",\n            \"board_id\": \"74a45246-7a17-4567-8826-c951022f5cd5\",\n            \"title\": \"Task Title\"\n        }\n    ],\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create task",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Task Title 1\",\n    \"description\": \"Lorem ipsum 1\",\n    \"board_id\": \"e989d34c-6900-47ec-9d5d-68f8a733342e\",\n    // \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"due_at\": \"2026-04-01T16:07:54Z\",\n    \"priority\": 0,\n    \"status\": \"todo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks?board_id=74a45246-7a17-4567-8826-c951022f5cd5",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "board_id",
+                  "value": "74a45246-7a17-4567-8826-c951022f5cd5"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create task",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Task Title 1\",\n    \"description\": \"Lorem ipsum 1\",\n    \"board_id\": \"e989d34c-6900-47ec-9d5d-68f8a733342e\",\n    // \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"due_at\": \"2026-04-01T16:07:54Z\",\n    \"priority\": 0,\n    \"status\": \"todo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks?board_id=74a45246-7a17-4567-8826-c951022f5cd5",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ],
+                  "query": [
+                    {
+                      "key": "board_id",
+                      "value": "74a45246-7a17-4567-8826-c951022f5cd5"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:39:09 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "500"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e0137e5a-e66c-49c5-9019-c4dce30f85a6"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "16"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"bee683b1-f0d8-47b8-be19-ebf4c3727e42\",\n    \"board_id\": \"e989d34c-6900-47ec-9d5d-68f8a733342e\",\n    \"title\": \"Task Title 1\",\n    \"description\": \"Lorem ipsum 1\",\n    \"status\": \"todo\",\n    \"priority\": 0,\n    \"due_at\": \"2026-04-01T16:07:54Z\",\n    \"created_by_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"assignee\": {\n        \"id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n        \"email\": \"user1@gmail.com\",\n        \"name\": \"Steve\"\n    },\n    \"created_at\": \"2026-03-31T13:39:10Z\",\n    \"updated_at\": \"2026-03-31T13:39:10Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get task",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "bee683b1-f0d8-47b8-be19-ebf4c3727e42"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Get task",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "bee683b1-f0d8-47b8-be19-ebf4c3727e42"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 13:39:47 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "500"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e1137e5a-e66c-49c5-9019-c4dce30f85a6"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"bee683b1-f0d8-47b8-be19-ebf4c3727e42\",\n    \"board_id\": \"e989d34c-6900-47ec-9d5d-68f8a733342e\",\n    \"title\": \"Task Title 1\",\n    \"description\": \"Lorem ipsum 1\",\n    \"status\": \"todo\",\n    \"priority\": 0,\n    \"due_at\": \"2026-04-01T16:07:54Z\",\n    \"created_by_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"assignee\": {\n        \"id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n        \"email\": \"user1@gmail.com\",\n        \"name\": \"Steve\"\n    },\n    \"created_at\": \"2026-03-31T13:39:10Z\",\n    \"updated_at\": \"2026-03-31T13:39:10Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Task Title 2\",\n    \"description\": \"Lorem ipsum 2\",\n    \"status\": \"todo\",\n    \"priority\": 0,\n    \"due_at\": \"2026-03-31T16:07:54Z\",\n    \"created_by_user_id\": \"e32fc3b8-5787-4774-981c-f2c8c409a400\",\n    \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/fe35d18e-0725-451b-b4c5-caefd6d52ade",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "fe35d18e-0725-451b-b4c5-caefd6d52ade"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Update task",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Task Title 2\",\n    \"description\": \"Lorem ipsum 2\",\n    \"status\": \"todo\",\n    \"priority\": 0,\n    \"due_at\": \"2026-03-31T16:07:54Z\",\n    \"created_by_user_id\": \"e32fc3b8-5787-4774-981c-f2c8c409a400\",\n    \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/fe35d18e-0725-451b-b4c5-caefd6d52ade",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "fe35d18e-0725-451b-b4c5-caefd6d52ade"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:46:10 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "402"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "84d5b505-585c-43ac-8623-a6b5542d0a0f"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "56"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "44"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"fe35d18e-0725-451b-b4c5-caefd6d52ade\",\n    \"board_id\": \"74a45246-7a17-4567-8826-c951022f5cd5\",\n    \"title\": \"Task Title 2\",\n    \"description\": \"Lorem ipsum 2\",\n    \"status\": \"todo\",\n    \"priority\": 0,\n    \"due_at\": \"2026-03-31T16:07:54Z\",\n    \"created_by_user_id\": \"e32fc3b8-5787-4774-981c-f2c8c409a400\",\n    \"assigned_to_user_id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n    \"created_at\": \"2026-03-30T17:38:43Z\",\n    \"updated_at\": \"2026-03-30T17:46:10Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/e72c7891-0b35-48e3-a32b-8c6e06f6f457",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "e72c7891-0b35-48e3-a32b-8c6e06f6f457"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Delete",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/e72c7891-0b35-48e3-a32b-8c6e06f6f457",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "e72c7891-0b35-48e3-a32b-8c6e06f6f457"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:52:31 GMT"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "88d5b505-585c-43ac-8623-a6b5542d0a0f"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comment",
+      "item": [
+        {
+          "name": "List comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42/comments?offset=0&limit=10",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "List comments",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42/comments?offset=0&limit=10",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+                    "comments"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 15:54:51 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "255"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "781d30da-a5c4-48d6-92f4-c03c90286eeb"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"items\": [\n        {\n            \"id\": \"c6f14ea2-9330-45f4-afa9-1a30f8cabc8d\",\n            \"task_id\": \"bee683b1-f0d8-47b8-be19-ebf4c3727e42\",\n            \"body\": \"Lorem ipsum\",\n            \"author\": {\n                \"id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n                \"email\": \"user1@gmail.com\",\n                \"name\": \"Steve\"\n            }\n        }\n    ],\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create comment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Lorem ipsum 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42/comments",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+                "comments"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create comment",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Lorem ipsum 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/bee683b1-f0d8-47b8-be19-ebf4c3727e42/comments",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "bee683b1-f0d8-47b8-be19-ebf4c3727e42",
+                    "comments"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Tue, 31 Mar 2026 15:55:13 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "213"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "791d30da-a5c4-48d6-92f4-c03c90286eeb"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "58"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "38"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": \"36a8e640-bc18-4969-9d55-e45c55b7c106\",\n    \"task_id\": \"bee683b1-f0d8-47b8-be19-ebf4c3727e42\",\n    \"body\": \"Lorem ipsum 2\",\n    \"author\": {\n        \"id\": \"1276e9e9-9162-4174-a1bc-61cc0b364ab0\",\n        \"email\": \"user1@gmail.com\",\n        \"name\": \"Steve\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/api/tasks/fe35d18e-0725-451b-b4c5-caefd6d52ade/comments/e2f55dd8-17ad-4911-8fbc-832e84da46e1",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "fe35d18e-0725-451b-b4c5-caefd6d52ade",
+                "comments",
+                "e2f55dd8-17ad-4911-8fbc-832e84da46e1"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Delete comment",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{task-management-url}}/api/tasks/fe35d18e-0725-451b-b4c5-caefd6d52ade/comments/e2f55dd8-17ad-4911-8fbc-832e84da46e1",
+                  "host": [
+                    "{{task-management-url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "fe35d18e-0725-451b-b4c5-caefd6d52ade",
+                    "comments",
+                    "e2f55dd8-17ad-4911-8fbc-832e84da46e1"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Mon, 30 Mar 2026 17:58:07 GMT"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "fdb3c013-09b0-4cb4-8549-63fc568c621d"
+                },
+                {
+                  "key": "X-Ratelimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-Ratelimit-Remaining",
+                  "value": "59"
+                },
+                {
+                  "key": "X-Ratelimit-Reset",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{task-management-url}}/healthz",
+          "host": [
+            "{{task-management-url}}"
+          ],
+          "path": [
+            "healthz"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Health check",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{task-management-url}}/healthz",
+              "host": [
+                "{{task-management-url}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Mon, 30 Mar 2026 15:23:09 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "2"
+            },
+            {
+              "key": "X-Request-Id",
+              "value": "6b92a3d2-a232-4fda-b2cb-a503016d7e39"
+            },
+            {
+              "key": "X-Ratelimit-Limit",
+              "value": "60"
+            },
+            {
+              "key": "X-Ratelimit-Remaining",
+              "value": "58"
+            },
+            {
+              "key": "X-Ratelimit-Reset",
+              "value": "34"
+            }
+          ],
+          "cookie": [],
+          "body": "OK"
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{task-management-token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "task-management-url",
+      "value": ""
+    },
+    {
+      "key": "task-management-token",
+      "value": ""
+    }
+  ]
+}
