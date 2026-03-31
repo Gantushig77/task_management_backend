@@ -1,0 +1,114 @@
+name: task-management-backend
+services:
+  postgres:
+    image: postgres:18-alpine3.22
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: task_management
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d task_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: mailhog
+    ports:
+      - "8025:8025" # web UI
+      - "1025:1025" # SMTP
+
+  migrate:
+    image: migrate/migrate:v4.18.3
+    container_name: migrate
+    command:
+      [
+        "-path",
+        "/migrations",
+        "-database",
+        "postgres://postgres:postgres@postgres:5432/task_management?sslmode=disable",
+        "up",
+      ]
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    image: postgres:18-alpine3.22
+    container_name: seed
+    env_file:
+      - .env
+    command:
+      [
+        "sh",
+        "-lc",
+        "psql \"postgres://postgres:postgres@postgres:5432/task_management?sslmode=disable\" -v admin_email=\"$ADMIN_EMAIL\" -v admin_name=\"$ADMIN_NAME\" -v admin_password=\"$ADMIN_PASSWORD\" -f /seed/001_admin.sql",
+      ]
+    volumes:
+      - ./db/seed:/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: dev.dockerfile
+    container_name: backend
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/task_management?sslmode=disable
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_FROM: noreply@task-management.local
+      APP_PUBLIC_URL: http://localhost:8080
+    command: ["go", "run", "./cmd/api"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
+      mailhog:
+        condition: service_started
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./
+          target: /app
+          initial_sync: true
+          ignore:
+            - tmp/
+            - .git/
+            - "*.log"
+            - "*.test"
+            - "*.md"
+        - action: rebuild
+          path: ./go.mod
+        - action: rebuild
+          path: ./go.sum
+
+volumes:
+  postgres_data:
+  go-mod-cache:
+  go-build-cache:

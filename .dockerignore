@@ -1,0 +1,24 @@
+.git
+.gitignore
+.DS_Store
+
+bin
+tmp
+dist
+
+k8s
+
+.env
+*.log
+
+coverage.out
+*.test
+
+README.md
+project-structure.md
+AGENTS.md
+
+*.md
+Makefile
+
+# include swagger docs (generated)

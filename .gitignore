@@ -1,0 +1,32 @@
+# Binaries
+bin/
+dist/
+tmp/
+
+# Build/test artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+
+# Go workspace / modules
+vendor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

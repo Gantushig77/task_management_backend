@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-management-backend
+  labels:
+    app: task-management-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: task-management-backend
+  template:
+    metadata:
+      labels:
+        app: task-management-backend
+    spec:
+      containers:
+        - name: task-management-backend
+          image: registry.gitlab.com/gantushig77/task-management-backend:latest
+          imagePullPolicy: Always
+          resources:
+            requests:
+              memory: '500Mi'
+              cpu: '300m'
+            limits:
+              memory: '500Mi'
+              cpu: '300m'
+          ports:
+            - containerPort: 8080
+              name: http-port
+          volumeMounts:
+            - name: task-management-backend-secret-volume
+              readOnly: true
+              mountPath: '/etc/secret-volume'
+            - name: gcp-secret-volume
+              readOnly: true
+              mountPath: '/etc/gcp-secret-volume'
+          envFrom:
+            - secretRef:
+                name: task-management-backend-secret
+            - secretRef:
+                name: gcp-secret
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http-port
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http-port
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http-port
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      imagePullSecrets:
+        - name: registry-key
+      volumes:
+        - name: task-management-backend-secret-volume
+          secret:
+            secretName: task-management-backend-secret
+        - name: gcp-secret-volume
+          secret:
+            secretName: gcp-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-management-backend
+spec:
+  selector:
+    app: task-management-backend
+  ports:
+    - protocol: TCP
+      name: http-service
+      port: 8080
+      targetPort: http-port
