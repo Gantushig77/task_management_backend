@@ -23,7 +23,15 @@ import (
 	"github.com/Gantushig77/task_management_backend/internal/httpserver"
 )
 
+var (
+	version   = "dev"
+	commit    = "dev"
+	buildDate = "unknown"
+)
+
 func main() {
+	log.Printf("starting task-management-backend version=%s commit=%s buildDate=%s", version, commit, buildDate)
+
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("config load: %v", err)

@@ -1,49 +1,101 @@
 ## Task Management Backend (Go)
 
-Go-idiomatic backend skeleton for a task management system.
+Task management backend service built with Go + Fiber, backed by Postgres and `sqlc`.
 
-### Stack
+## Features
+- **Authentication & authorization**: JWT auth with basic RBAC (admin/user)
+- **User workflows**: register, login, email verification, password reset (request + confirm)
+- **Workspaces**: CRUD, invite members, list members
+- **Boards**: CRUD, list/filter by workspace
+- **Tasks**: CRUD, list/filter by board, basic task fields (status/priority/due date/assignee)
+- **Comments**: CRUD via task comments endpoints, plus admin list comments
+- **Validation & errors**: request validation, consistent API error shape
+- **Middleware**: request IDs, panic recovery, rate limiting
+- **Developer tooling**: Docker Compose (Postgres + migrations + seed + MailHog), Swagger docs, Postman collection
+
+## Stack
 - **HTTP**: Fiber
 - **DB**: Postgres (`pgx`) + `sqlc`
-- **Auth**: JWT + RBAC (admin/user)
+- **Auth**: JWT
 - **Validation**: `go-playground/validator`
-- **Rate limiting**: Fiber middleware
-- **Migrations**: SQL files in `db/migrations/`
+- **API docs**: Swagger (Swaggo)
+- **Dev email**: MailHog (SMTP + web UI)
 
-### Project layout
-- `cmd/api/`: service entrypoint
-- `internal/`: private application code (handlers, services, middleware, db)
-- `db/migrations/`: SQL migrations (also used by `sqlc`)
-- `db/queries/`: `sqlc` queries
+## Project structure
+- **`cmd/`**: entrypoints
+  - **`cmd/api/`**: API server (listens on `HTTP_ADDR`, default `:8080`)
+  - **`cmd/migrate/`**: migration CLI (optional; Compose also runs migrations)
+- **`internal/`**: application code (private packages)
+  - **`internal/config/`**: env-driven configuration (`.env.example`)
+  - **`internal/db/`**: Postgres connection pool
+  - **`internal/auth/`**: JWT + token utilities + password helpers
+  - **`internal/httpserver/`**: Fiber app, middleware, routes, handlers
+    - **`internal/httpserver/routes/`**: route registration by resource (`/api/...`)
+    - **`internal/httpserver/handlers/`**: HTTP handlers per resource (auth/workspaces/boards/tasks/comments/users)
+    - **`internal/httpserver/middleware/`**: auth, error handling, rate limiting
+  - **`internal/mailer/`**: SMTP mailer (dev uses MailHog)
+  - **`internal/validation/`**: validator setup
+- **`db/`**: database layer
+  - **`db/migrations/`**: SQL migrations
+  - **`db/queries/`**: `sqlc` queries
+  - **`db/seed/`**: seed scripts (bootstraps an admin user in dev)
+- **`docs/`**: API documentation artifacts
+  - **`docs/swagger.json`**, **`docs/swagger.yaml`**: Swagger spec files
+  - **`docs/postman/`**: Postman collection/environment
+- **`docker-compose.yml`**: local dev dependencies and dev server container
+- **`dev.dockerfile`**: dev image used by Compose
+- **`k8s/`**: Kubernetes manifests (if/when used)
 
-### Quick start (Docker)
-1. Copy env file:
+## Configuration
+1. Copy the example env:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Start Postgres:
+2. Important variables in `.env`:
+- **`HTTP_ADDR`**: API bind address (default `:8080`)
+- **`DATABASE_URL`**: Postgres connection string
+- **`JWT_SECRET`**: JWT signing secret (change in production)
+- **`SMTP_HOST` / `SMTP_PORT`**: SMTP settings (dev: MailHog)
+- **`APP_PUBLIC_URL`**: used to build email verification / password reset links
+- **`ADMIN_EMAIL` / `ADMIN_PASSWORD`**: used by the dev seed step
+
+## Run the service
+
+### Option A: Docker Compose (recommended for dev)
+This starts Postgres + MailHog, runs migrations + seed, then runs the API.
 
 ```bash
-docker compose up -d db
+cp .env.example .env
+docker compose up --build
 ```
 
-3. Apply migrations (choose a tool later; migrations are in place):
-- `db/migrations/*.sql`
+- API: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger/index.html`
+- MailHog UI: `http://localhost:8025`
 
-4. Run API:
+If you only want the DB + MailHog (and run the API locally):
 
 ```bash
+docker compose up -d postgres mailhog
+docker compose up migrate seed
+```
+
+### Option B: Run locally (Go)
+Prereqs: Go installed, and a running Postgres + migrated schema (use Compose services above).
+
+```bash
+cp .env.example .env
 go run ./cmd/api
 ```
 
-### API groups (planned)
-- `POST /auth/register`
-- `POST /auth/login`
-- `POST /auth/reset-password`
-- `GET/POST/PUT/DELETE /workspaces`
-- `GET/POST/PUT/DELETE /boards`
-- `GET/POST/PUT/DELETE /tasks`
-- `GET/POST/PUT/DELETE /comments`
+## API documentation
+- **Swagger UI**: served by the API at `GET /swagger/*` (open `http://localhost:8080/swagger/index.html`)
+- **Swagger spec files**: `docs/swagger.json` and `docs/swagger.yaml`
+- **Postman docs**: Postman collection and environment live in `docs/postman/`
+
+## Base paths
+- **API base path**: `/api`
+- **Auth header**: `Authorization: Bearer <token>`
 
